@@ -10,7 +10,7 @@ const CardProduct = require('../models/CardProduct');
  *    active cards plus the card used. Ties count as using the best card.
  */
 
-const COUNTED_STATUSES = ['pending', 'posted'];
+const COUNTED_STATUSES = ['posted'];
 
 // Must match the category enum in mongo-init.js (capitalized, e.g. "Groceries", "Gas").
 // Categories found in the data but missing here are still returned, after these.
