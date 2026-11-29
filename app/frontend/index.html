@@ -10,9 +10,63 @@
     />
     <meta name="theme-color" content="#090E1A" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <style>
+      html{scrollbar-gutter:stable}
+      body{margin:0;background-color:#090e1a;color:#e2e8f0;font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+    </style>
   </head>
   <body class="bg-[#090E1A] text-slate-100 antialiased selection:bg-[#7E8EF7]/30 selection:text-white">
-    <div id="root"></div>
+    <div id="root">
+      <div class="min-h-screen flex flex-col bg-[#090E1A] text-slate-100">
+        <header class="sticky top-0 z-50 bg-[#090E1A] border-b border-[#1A2540]">
+          <nav aria-label="Main navigation" class="max-w-[1400px] mx-auto px-4 sm:px-8 min-h-14 py-2 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-4 sm:gap-8">
+              <a href="/" aria-label="SpendSignal Home" class="rounded">
+                <div class="inline-flex items-center gap-2.5 select-none">
+                  <div class="inline-flex items-end gap-[3px]" aria-hidden="true">
+                    <span style="height:13px;width:4px" class="bg-[#F85C70] rounded-[1px] inline-block"></span>
+                    <span style="height:19px;width:4px" class="bg-[#7E8EF7] rounded-[1px] inline-block"></span>
+                    <span style="height:25px;width:4px" class="bg-[#F85C70] rounded-[1px] inline-block"></span>
+                  </div>
+                  <span class="font-bold text-white tracking-[0.12em] uppercase text-sm">SpendSignal</span>
+                  <span class="hidden sm:inline-block h-4 w-px bg-[#2C3E6B] mx-1" aria-hidden="true"></span>
+                  <span class="hidden sm:inline text-xs font-medium text-slate-300">Platform</span>
+                </div>
+              </a>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <a href="/login" class="btn-secondary text-xs py-2 px-3.5">Sign in</a>
+              <a href="/login?mode=register" class="btn-primary text-xs py-2 px-3.5">Create account</a>
+            </div>
+          </nav>
+        </header>
+        <main id="main-content" class="flex-1 min-h-[calc(100vh-120px)]">
+          <div class="max-w-[1400px] mx-auto px-4 sm:px-8 py-8 sm:py-12 space-y-12 sm:space-y-16">
+            <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-end border-b border-[#1A2540] pb-10 sm:pb-12">
+              <div class="lg:col-span-8 space-y-4">
+                <div class="text-xs font-mono uppercase tracking-widest text-[#96A4FA]">
+                  Credit Card Spend &amp; Portfolio Analytics
+                </div>
+                <h1 class="text-3xl sm:text-4xl xl:text-5xl font-bold tracking-tight text-white leading-[1.15]">
+                  Card reward optimization for consumers.<br />
+                  <span class="text-slate-300 font-semibold">Portfolio &amp; spend intelligence for credit card companies.</span>
+                </h1>
+                <p class="text-sm sm:text-base text-slate-300 max-w-2xl leading-relaxed pt-1">
+                  SpendSignal connects everyday credit card users with the credit card companies that issue their cards. Cardholders track balances, log transactions, and uncover missed category rewards, while credit card companies analyze daily, weekly, and monthly spend trends and reward maximization across their card products.
+                </p>
+              </div>
+              <div class="lg:col-span-4 flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-end justify-end gap-3">
+                <div class="flex flex-wrap items-center gap-3">
+                  <a href="/login" class="btn-primary px-6 py-2.5">Sign in to account</a>
+                  <a href="/login?mode=register" class="btn-secondary px-5 py-2.5">Register</a>
+                </div>
+              </div>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+    <script>if(location.pathname!=="/"){document.getElementById("root").textContent="";}</script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
