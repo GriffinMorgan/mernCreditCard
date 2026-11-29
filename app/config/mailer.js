@@ -16,6 +16,10 @@ if (process.env.SMTP_HOST) {
     host: process.env.SMTP_HOST,
     port,
     secure: port === 465, // true for 465, STARTTLS for 587
+    // Give up quickly if the mail server can't be reached (some hosts block SMTP)
+    connectionTimeout: 10000,
+    greetingTimeout: 10000,
+    socketTimeout: 15000,
     auth: process.env.SMTP_USER
       ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS }
       : undefined

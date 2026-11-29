@@ -80,7 +80,8 @@ exports.createUser = async (req, res, next) => {
       emailVerificationExpires: verification.expires
     });
 
-    await emailVerificationLink(user, verification.token);
+    // Not awaited: the response shouldn't wait on the mail server. Failures are logged.
+    emailVerificationLink(user, verification.token);
 
     // No token yet: the account can't sign in until the email is verified.
     res
@@ -177,17 +178,17 @@ exports.forgotPassword = async (req, res, next) => {
         }
       );
 
-      try {
-        await sendPasswordResetEmail({
-          to: user.email,
-          username: user.username,
-          token,
-          minutes: RESET_TOKEN_MINUTES
-        });
-      } catch (mailErr) {
-        // Log it, but still return the generic response
+      // Not awaited: the response shouldn't wait on the mail server (and a
+      // response that is slower for real accounts would reveal which exist).
+      // A failure is logged, and the response stays generic.
+      sendPasswordResetEmail({
+        to: user.email,
+        username: user.username,
+        token,
+        minutes: RESET_TOKEN_MINUTES
+      }).catch((mailErr) => {
         console.error('Could not send password reset email:', mailErr.message);
-      }
+      });
     }
 
     res.status(200).json(generic);
@@ -291,7 +292,7 @@ exports.resendVerification = async (req, res, next) => {
           emailVerificationExpires: verification.expires
         }
       );
-      await emailVerificationLink(user, verification.token);
+      emailVerificationLink(user, verification.token);
     }
 
     res.status(200).json(generic);
