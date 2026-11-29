@@ -161,6 +161,34 @@ export async function loginUser({ username, password }) {
   });
 }
 
+export async function verifyEmail({ token }) {
+  return request('/api/users/verify-email', {
+    method: 'POST',
+    body: JSON.stringify({ token }),
+  });
+}
+
+export async function resendVerification({ email }) {
+  return request('/api/users/resend-verification', {
+    method: 'POST',
+    body: JSON.stringify({ email }),
+  });
+}
+
+export async function requestPasswordReset({ email }) {
+  return request('/api/users/forgot-password', {
+    method: 'POST',
+    body: JSON.stringify({ email }),
+  });
+}
+
+export async function resetPassword({ token, password }) {
+  return request('/api/users/reset-password', {
+    method: 'POST',
+    body: JSON.stringify({ token, password }),
+  });
+}
+
 export async function registerUser({ firstName, lastName, username, password, email }) {
   return request('/api/users/create', {
     method: 'POST',

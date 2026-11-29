@@ -38,7 +38,8 @@ exports.createAdmin = async (req, res, next) => {
       username: String(username),
       passwordHash: String(password),
       email: String(email),
-      role: 'admin'
+      role: 'admin',
+      emailVerified: true
     });
 
     res
@@ -76,7 +77,8 @@ exports.createCompany = async (req, res, next) => {
       passwordHash: String(password),
       email: String(email),
       companyName: String(companyName),
-      role: 'company'
+      role: 'company',
+      emailVerified: true
     });
 
     res
