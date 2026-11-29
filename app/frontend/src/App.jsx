@@ -6,6 +6,9 @@ import SpendSignalLogo from './components/SpendSignalLogo';
 import LandingPage from './pages/LandingPage';
 
 const LoginPage = lazy(() => import('./pages/LoginPage'));
+const VerifyEmailPage = lazy(() => import('./pages/VerifyEmailPage'));
+const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage'));
+const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'));
 const LoginErrorPage = lazy(() => import('./pages/LoginErrorPage'));
 const DashboardPage = lazy(() => import('./pages/DashboardPage'));
 
@@ -40,6 +43,9 @@ export default function App() {
               <Routes>
                 <Route path="/" element={<LandingPage />} />
                 <Route path="/login" element={<LoginPage />} />
+                <Route path="/verify-email" element={<VerifyEmailPage />} />
+                <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+                <Route path="/reset-password" element={<ResetPasswordPage />} />
                 <Route path="/login-error" element={<LoginErrorPage />} />
                 <Route path="/dashboard" element={<DashboardPage />} />
                 <Route path="*" element={<Navigate to="/" replace />} />

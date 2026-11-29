@@ -60,6 +60,34 @@ const userSchema = new mongoose.Schema(
         type: String,
         default: '',
         trim: true
+    },
+    // Email verification. Left unset (not false) on older accounts and on
+    // accounts an admin creates, which count as verified: only a new
+    // self-registration sets this to false until the emailed link is used.
+    emailVerified: {
+      type: Boolean
+    },
+    emailVerificationTokenHash: {
+      type: String,
+      default: null,
+      select: false
+    },
+    emailVerificationExpires: {
+      type: Date,
+      default: null,
+      select: false
+    },
+    // Password recovery: only a SHA-256 hash of the emailed token is stored,
+    // so a database leak does not expose working reset links.
+    resetPasswordTokenHash: {
+      type: String,
+      default: null,
+      select: false
+    },
+    resetPasswordExpires: {
+      type: Date,
+      default: null,
+      select: false
     }
   },
   {
@@ -82,6 +110,10 @@ userSchema.methods.checkPassword = function (candidate) {
 userSchema.set('toJSON', {
   transform: (doc, ret) => {
     delete ret.passwordHash;
+    delete ret.resetPasswordTokenHash;
+    delete ret.emailVerificationTokenHash;
+    delete ret.emailVerificationExpires;
+    delete ret.resetPasswordExpires;
     return ret;
   }
 });
