@@ -106,11 +106,11 @@ export default function DashboardPage() {
   const [newCard, setNewCard] = useState({
     cardName: 'Everyday Cash',
     cardProduct: '',
-    last4: '8842',
-    creditLimit: '5000',
-    currentBalance: '0',
-    apr: '19.99',
-    expirationDate: '08/2029',
+    last4: '',
+    creditLimit: '',
+    currentBalance: '',
+    apr: '',
+    expirationDate: '',
   });
   const [cardError, setCardError] = useState(null);
   const [creatingCard, setCreatingCard] = useState(false);
@@ -357,7 +357,7 @@ export default function DashboardPage() {
     loadCompanyCategoryAnalysis(companyHorizon);
   }, [companyHorizon, isAuthenticated, assignedRole]);
 
-  // Auto-select first known cardProduct _id when available
+  // Auto-select first known cardProduct _id when available (only fills card name & product)
   useEffect(() => {
     if (!newCard.cardProduct) {
       const firstWithId = mergedCardProducts.find((p) => p._id);
@@ -366,8 +366,6 @@ export default function DashboardPage() {
           ...prev,
           cardName: firstWithId.name,
           cardProduct: firstWithId._id,
-          apr: String(firstWithId.defaultApr ?? 19.99),
-          creditLimit: String(firstWithId.defaultLimit ?? 5000),
         }));
       }
     }
@@ -606,8 +604,6 @@ export default function DashboardPage() {
       ...prev,
       cardName: prod.name,
       cardProduct: prod._id || '',
-      apr: String(prod.defaultApr ?? prev.apr),
-      creditLimit: String(prod.defaultLimit ?? prev.creditLimit),
     }));
   };
 
@@ -644,6 +640,14 @@ export default function DashboardPage() {
         apr: Number(newCard.apr),
         expirationDate: newCard.expirationDate.trim(),
       });
+      setNewCard((prev) => ({
+        ...prev,
+        last4: '',
+        creditLimit: '',
+        currentBalance: '',
+        apr: '',
+        expirationDate: '',
+      }));
       setShowAddCardModal(false);
       await Promise.all([loadUserCards(), loadTransactionAnalysis()]);
     } catch (err) {
@@ -1206,6 +1210,7 @@ export default function DashboardPage() {
                       required
                       maxLength={4}
                       pattern="\d{4}"
+                      placeholder="1234"
                       value={newCard.last4}
                       onChange={(e) => setNewCard({ ...newCard, last4: e.target.value })}
                       className="field-input py-1.5 text-xs font-mono"
@@ -1222,6 +1227,7 @@ export default function DashboardPage() {
                       required
                       min="0"
                       step="1"
+                      placeholder="5000"
                       value={newCard.creditLimit}
                       onChange={(e) => setNewCard({ ...newCard, creditLimit: e.target.value })}
                       className="field-input py-1.5 text-xs font-mono"
@@ -1237,6 +1243,7 @@ export default function DashboardPage() {
                       type="number"
                       min="0"
                       step="0.01"
+                      placeholder="0.00"
                       value={newCard.currentBalance}
                       onChange={(e) => setNewCard({ ...newCard, currentBalance: e.target.value })}
                       className="field-input py-1.5 text-xs font-mono"
@@ -1254,6 +1261,7 @@ export default function DashboardPage() {
                       min="0"
                       max="100"
                       step="0.01"
+                      placeholder="19.99"
                       value={newCard.apr}
                       onChange={(e) => setNewCard({ ...newCard, apr: e.target.value })}
                       className="field-input py-1.5 text-xs font-mono"
@@ -2292,6 +2300,7 @@ export default function DashboardPage() {
               {/* Create Credit Card Company Account */}
               <form
                 onSubmit={handleCreateCompanyUser}
+                autoComplete="off"
                 className="panel-inset p-4 space-y-3 text-xs"
               >
                 <div className="font-bold text-white border-b border-[#1E2B48] pb-2">
@@ -2300,6 +2309,9 @@ export default function DashboardPage() {
                 <div className="grid grid-cols-2 gap-2">
                   <input
                     type="text"
+                    name="new-company-first-name"
+                    aria-label="Company contact first name"
+                    autoComplete="off"
                     required
                     placeholder="First name"
                     value={newCompanyForm.firstName}
@@ -2310,6 +2322,9 @@ export default function DashboardPage() {
                   />
                   <input
                     type="text"
+                    name="new-company-last-name"
+                    aria-label="Company contact last name"
+                    autoComplete="off"
                     required
                     placeholder="Last name"
                     value={newCompanyForm.lastName}
@@ -2321,6 +2336,9 @@ export default function DashboardPage() {
                 </div>
                 <input
                   type="text"
+                  name="new-company-org"
+                  aria-label="Company name"
+                  autoComplete="off"
                   required
                   placeholder="Company Name (e.g. Chase, Amex)"
                   value={newCompanyForm.companyName}
@@ -2331,6 +2349,11 @@ export default function DashboardPage() {
                 />
                 <input
                   type="text"
+                  name="new-company-username"
+                  aria-label="New company username"
+                  autoComplete="off"
+                  data-lpignore="true"
+                  data-1p-ignore="true"
                   required
                   placeholder="Username"
                   value={newCompanyForm.username}
@@ -2341,6 +2364,9 @@ export default function DashboardPage() {
                 />
                 <input
                   type="email"
+                  name="new-company-email"
+                  aria-label="New company email"
+                  autoComplete="off"
                   required
                   placeholder="Email"
                   value={newCompanyForm.email}
@@ -2349,6 +2375,11 @@ export default function DashboardPage() {
                 />
                 <input
                   type="password"
+                  name="new-company-password"
+                  aria-label="New company password"
+                  autoComplete="new-password"
+                  data-lpignore="true"
+                  data-1p-ignore="true"
                   required
                   placeholder="Password (8+ chars & special char)"
                   value={newCompanyForm.password}
@@ -2363,13 +2394,20 @@ export default function DashboardPage() {
               </form>
 
               {/* Create Admin Account */}
-              <form onSubmit={handleCreateAdminUser} className="panel-inset p-4 space-y-3 text-xs">
+              <form
+                onSubmit={handleCreateAdminUser}
+                autoComplete="off"
+                className="panel-inset p-4 space-y-3 text-xs"
+              >
                 <div className="font-bold text-white border-b border-[#1E2B48] pb-2">
                   Create Admin Account
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <input
                     type="text"
+                    name="new-admin-first-name"
+                    aria-label="New admin first name"
+                    autoComplete="off"
                     required
                     placeholder="First name"
                     value={newAdminForm.firstName}
@@ -2380,6 +2418,9 @@ export default function DashboardPage() {
                   />
                   <input
                     type="text"
+                    name="new-admin-last-name"
+                    aria-label="New admin last name"
+                    autoComplete="off"
                     required
                     placeholder="Last name"
                     value={newAdminForm.lastName}
@@ -2389,6 +2430,11 @@ export default function DashboardPage() {
                 </div>
                 <input
                   type="text"
+                  name="new-admin-username"
+                  aria-label="New admin username"
+                  autoComplete="off"
+                  data-lpignore="true"
+                  data-1p-ignore="true"
                   required
                   placeholder="Username"
                   value={newAdminForm.username}
@@ -2397,6 +2443,9 @@ export default function DashboardPage() {
                 />
                 <input
                   type="email"
+                  name="new-admin-email"
+                  aria-label="New admin email"
+                  autoComplete="off"
                   required
                   placeholder="Email"
                   value={newAdminForm.email}
@@ -2405,6 +2454,11 @@ export default function DashboardPage() {
                 />
                 <input
                   type="password"
+                  name="new-admin-password"
+                  aria-label="New admin password"
+                  autoComplete="new-password"
+                  data-lpignore="true"
+                  data-1p-ignore="true"
                   required
                   placeholder="Password (8+ chars & special char)"
                   value={newAdminForm.password}
@@ -2419,6 +2473,7 @@ export default function DashboardPage() {
               {/* Reset User Password */}
               <form
                 onSubmit={handleAdminResetPassword}
+                autoComplete="off"
                 className="panel-inset p-4 space-y-3 text-xs"
               >
                 <div className="font-bold text-white border-b border-[#1E2B48] pb-2">
@@ -2426,6 +2481,11 @@ export default function DashboardPage() {
                 </div>
                 <input
                   type="text"
+                  name="reset-target-user-id"
+                  aria-label="Target user ID"
+                  autoComplete="off"
+                  data-lpignore="true"
+                  data-1p-ignore="true"
                   required
                   placeholder="Select a user below or enter User ID"
                   value={passwordResetForm.userId}
@@ -2436,6 +2496,11 @@ export default function DashboardPage() {
                 />
                 <input
                   type="password"
+                  name="reset-new-password"
+                  aria-label="New password for user"
+                  autoComplete="new-password"
+                  data-lpignore="true"
+                  data-1p-ignore="true"
                   required
                   placeholder="New Password (8+ chars & special char)"
                   value={passwordResetForm.password}
