@@ -43,7 +43,7 @@ exports.createTrans = async (req, res, next) => {
       category: matchedCategory,
       amount: numAmount,
       transactionDate: new Date(),
-      status: "pending",
+      status: "posted",
       rewardRate: rewardRate
     });
 
@@ -107,7 +107,7 @@ exports.getTransById = async (req, res, next) => {
 // ---- Analysis helpers ----
 
 // Declined transactions never count as spend
-const COUNTED_STATUSES = ['pending', 'posted'];
+const COUNTED_STATUSES = ["posted"];
 
 const round2 = (n) => Math.round((n || 0) * 100) / 100;
 

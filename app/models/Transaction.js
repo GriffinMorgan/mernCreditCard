@@ -3,7 +3,7 @@
 const mongoose = require('mongoose');
 
 // Must match the exact enum allowed in mongo-init.js
-const STATUSES = ['pending', 'posted', 'declined'];
+const STATUSES = ['posted', 'declined'];
 
 // Statuses that never earn rewards.
 const NO_REWARD_STATUSES = ['declined'];
@@ -48,7 +48,7 @@ const transactionSchema = new mongoose.Schema(
     status: {
       type: String,
       enum: { values: STATUSES, message: 'Status must be one of: ' + STATUSES.join(', ') },
-      default: 'pending'
+      default: 'posted'
     },
     rewardRate: {
       type: Number,

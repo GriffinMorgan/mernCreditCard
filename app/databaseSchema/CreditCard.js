@@ -57,7 +57,7 @@ appDb.createCollection("transactions", {
       properties: {
         category: { enum: CATEGORIES },
         amount: { bsonType: "number", minimum: 0 },
-        status: { enum: ["posted", "pending", "declined"] }
+        status: { enum: ["posted", "declined"] }
       }
     }
   }
@@ -220,7 +220,7 @@ appDb.transactions.insertMany([
 
   // Brian
   tx("brianStudent",  "Amazon",          "Shopping",       34.50, "2026-09-30"),
-  tx("brianStudent",  "Amazon",          "Shopping",       59.99, "2026-10-10", "pending"),
+  tx("brianStudent",  "Amazon",          "Shopping",       59.99, "2026-10-10", "posted"),
   tx("brianStudent",  "Chipotle",        "Dining",         13.75, "2026-10-12"),
   tx("brianStudent",  "Publix",          "Groceries",      47.62, "2026-10-14"),
   tx("brianStudent",  "Spotify",         "Entertainment",  11.99, "2026-10-16"),

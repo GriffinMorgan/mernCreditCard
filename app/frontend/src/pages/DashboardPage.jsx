@@ -106,11 +106,11 @@ export default function DashboardPage() {
   const [newCard, setNewCard] = useState({
     cardName: 'Everyday Cash',
     cardProduct: '',
-    last4: '',
-    creditLimit: '',
-    currentBalance: '',
-    apr: '',
-    expirationDate: '',
+    last4: '8842',
+    creditLimit: '5000',
+    currentBalance: '0',
+    apr: '19.99',
+    expirationDate: '08/2029',
   });
   const [cardError, setCardError] = useState(null);
   const [creatingCard, setCreatingCard] = useState(false);
@@ -357,7 +357,7 @@ export default function DashboardPage() {
     loadCompanyCategoryAnalysis(companyHorizon);
   }, [companyHorizon, isAuthenticated, assignedRole]);
 
-  // Auto-select first known cardProduct _id when available (only fills card name & product)
+  // Auto-select first known cardProduct _id when available
   useEffect(() => {
     if (!newCard.cardProduct) {
       const firstWithId = mergedCardProducts.find((p) => p._id);
@@ -366,6 +366,8 @@ export default function DashboardPage() {
           ...prev,
           cardName: firstWithId.name,
           cardProduct: firstWithId._id,
+          apr: String(firstWithId.defaultApr ?? 19.99),
+          creditLimit: String(firstWithId.defaultLimit ?? 5000),
         }));
       }
     }
@@ -604,6 +606,8 @@ export default function DashboardPage() {
       ...prev,
       cardName: prod.name,
       cardProduct: prod._id || '',
+      apr: String(prod.defaultApr ?? prev.apr),
+      creditLimit: String(prod.defaultLimit ?? prev.creditLimit),
     }));
   };
 
@@ -640,14 +644,6 @@ export default function DashboardPage() {
         apr: Number(newCard.apr),
         expirationDate: newCard.expirationDate.trim(),
       });
-      setNewCard((prev) => ({
-        ...prev,
-        last4: '',
-        creditLimit: '',
-        currentBalance: '',
-        apr: '',
-        expirationDate: '',
-      }));
       setShowAddCardModal(false);
       await Promise.all([loadUserCards(), loadTransactionAnalysis()]);
     } catch (err) {
@@ -832,13 +828,13 @@ export default function DashboardPage() {
   const totalLimit = cards.reduce((sum, c) => sum + Number(c.creditLimit || 0), 0);
 
   const renderSortIndicator = (field) => {
-    if (sortField !== field) return <span className="text-slate-400 ml-1" aria-hidden="true">↕</span>;
-    return <span className="text-[#96A4FA] ml-1" aria-hidden="true">{sortDir === 'asc' ? '↑' : '↓'}</span>;
+    if (sortField !== field) return <span className="text-slate-600 ml-1">↕</span>;
+    return <span className="text-[#7E8EF7] ml-1">{sortDir === 'asc' ? '↑' : '↓'}</span>;
   };
 
   const renderTransSortIndicator = (field) => {
-    if (transSortField !== field) return <span className="text-slate-400 ml-1" aria-hidden="true">↕</span>;
-    return <span className="text-[#96A4FA] ml-1" aria-hidden="true">{transSortDir === 'asc' ? '↑' : '↓'}</span>;
+    if (transSortField !== field) return <span className="text-slate-600 ml-1">↕</span>;
+    return <span className="text-[#7E8EF7] ml-1">{transSortDir === 'asc' ? '↑' : '↓'}</span>;
   };
 
   // Build SVG Donut circle strokes for Category Breakdown
@@ -846,19 +842,19 @@ export default function DashboardPage() {
   let cumulativeDash = 0;
 
   return (
-    <div className="max-w-[1400px] mx-auto px-4 sm:px-8 py-6 sm:py-8 space-y-6">
+    <div className="max-w-[1400px] mx-auto px-8 py-8 space-y-6">
       {/* =====================================================================
           USER HEADER BAR (Locked to the signed-in user's assigned portal)
       ===================================================================== */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1E2B48] pb-4">
+      <div className="flex items-center justify-between border-b border-[#1E2B48] pb-4">
         <div className="flex items-center gap-3">
           <h1 className="text-xl font-bold text-white">
             {user.firstName ? `${user.firstName} ${user.lastName}` : user.username}
           </h1>
-          <span className="text-xs font-mono text-slate-300">@{user.username}</span>
+          <span className="text-xs font-mono text-slate-400">@{user.username}</span>
         </div>
 
-        <div className="text-xs text-slate-300">
+        <div className="text-xs text-slate-400">
           {assignedRole === 'company'
             ? 'Credit Card Company Portal'
             : assignedRole === 'admin'
@@ -873,57 +869,57 @@ export default function DashboardPage() {
       {assignedRole === 'user' && (
         <div className="space-y-6">
           {/* KPI Strip */}
-          <div className="panel grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#1E2B48]">
+          <div className="panel grid grid-cols-4 divide-x divide-[#1E2B48]">
             <div className="p-5">
-              <div className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                 Total Balance Spent
               </div>
               <div className="text-2xl font-bold text-white tabular-nums mt-1">
                 ${totalBalance.toLocaleString(undefined, { minimumFractionDigits: 2 })}
               </div>
-              <div className="text-xs text-slate-300 mt-1">
+              <div className="text-xs text-slate-500 mt-1">
                 {cards.length} connected card(s) ({cardsPagination?.total ?? cards.length} total)
               </div>
             </div>
 
             <div className="p-5">
-              <div className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                 Available Credit
               </div>
-              <div className="text-2xl font-bold text-emerald-300 tabular-nums mt-1">
+              <div className="text-2xl font-bold text-emerald-400 tabular-nums mt-1">
                 $
                 {Math.max(0, totalLimit - totalBalance).toLocaleString(undefined, {
                   minimumFractionDigits: 2,
                 })}
               </div>
-              <div className="text-xs text-slate-300 mt-1">
+              <div className="text-xs text-slate-500 mt-1">
                 Credit Limit: ${totalLimit.toLocaleString()}
               </div>
             </div>
 
             <div className="p-5">
-              <div className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                 Tracked Transaction Volume
               </div>
-              <div className="text-2xl font-bold text-[#96A4FA] tabular-nums mt-1">
+              <div className="text-2xl font-bold text-[#7E8EF7] tabular-nums mt-1">
                 $
                 {consumerAnalytics.totalTrackedSpend.toLocaleString(undefined, {
                   minimumFractionDigits: 2,
                 })}
               </div>
-              <div className="text-xs text-slate-300 mt-1">
+              <div className="text-xs text-slate-500 mt-1">
                 Across {transactions.length} recorded transaction(s)
               </div>
             </div>
 
             <div className="p-5">
-              <div className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                 Rewards Earned &amp; Missed
               </div>
-              <div className="text-2xl font-bold text-emerald-300 tabular-nums mt-1">
+              <div className="text-2xl font-bold text-emerald-400 tabular-nums mt-1">
                 +${consumerAnalytics.totalRewardsEarned.toFixed(2)}
               </div>
-              <div className="text-xs text-[#FF7A8A] mt-1">
+              <div className="text-xs text-[#F85C70] mt-1">
                 {consumerAnalytics.wrongCardFindings.length > 0
                   ? `$${consumerAnalytics.totalMissedRewardsInWallet.toFixed(2)} missed on ${
                       consumerAnalytics.wrongCardFindings.length
@@ -934,28 +930,24 @@ export default function DashboardPage() {
           </div>
 
           {/* 2 Consumer Analytics Panels: Category Breakdown Circle + Right-Card Spend Analysis */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div className="grid grid-cols-12 gap-5">
             {/* Panel 1: Spending Breakdown Circle */}
-            <div className="lg:col-span-5 panel p-5 min-h-[300px] flex flex-col justify-between space-y-4">
+            <div className="col-span-5 panel p-5 flex flex-col justify-between space-y-4">
               <div className="flex items-center justify-between border-b border-[#1E2B48] pb-2.5">
                 <div>
-                  <h2 className="text-sm font-bold text-white">Spending Breakdown Circle</h2>
-                  <p className="text-xs text-slate-300">By purchase category</p>
+                  <h3 className="text-sm font-bold text-white">Spending Breakdown Circle</h3>
+                  <p className="text-xs text-slate-400">By purchase category</p>
                 </div>
-                <span className="text-xs font-mono text-[#96A4FA]">
+                <span className="text-xs font-mono text-[#7E8EF7]">
                   {consumerAnalytics.categorySegments.length} Categories
                 </span>
               </div>
 
               {consumerAnalytics.categorySegments.length > 0 ? (
-                <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center py-2">
-                  <div className="sm:col-span-5 flex items-center justify-center">
+                <div className="grid grid-cols-12 gap-4 items-center py-2">
+                  <div className="col-span-5 flex items-center justify-center">
                     <div className="relative w-36 h-36">
-                      <svg
-                        viewBox="0 0 100 100"
-                        className="w-full h-full -rotate-90"
-                        aria-hidden="true"
-                      >
+                      <svg viewBox="0 0 100 100" className="w-full h-full -rotate-90">
                         <circle
                           cx="50"
                           cy="50"
@@ -1018,22 +1010,22 @@ export default function DashboardPage() {
             </div>
 
             {/* Panel 2: Right-Card Spending Analysis */}
-            <div className="lg:col-span-7 panel p-5 min-h-[300px] flex flex-col justify-between space-y-4">
+            <div className="col-span-7 panel p-5 flex flex-col justify-between space-y-4">
               <div className="flex items-center justify-between border-b border-[#1E2B48] pb-2.5">
                 <div>
-                  <h2 className="text-sm font-bold text-white">Right-Card Spend Analysis</h2>
-                  <p className="text-xs text-slate-300">
+                  <h3 className="text-sm font-bold text-white">Right-Card Spend Analysis</h3>
+                  <p className="text-xs text-slate-400">
                     Checks whether you used the highest-earning card in your wallet for each
                     purchase
                   </p>
                 </div>
-                <span className="text-xs font-mono text-[#FF7A8A]">
+                <span className="text-xs font-mono text-[#F85C70]">
                   {consumerAnalytics.wrongCardFindings.length} Flagged
                 </span>
               </div>
 
               {consumerAnalytics.wrongCardFindings.length > 0 ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-52 overflow-y-auto pr-1">
+                <div className="grid grid-cols-2 gap-3 max-h-52 overflow-y-auto pr-1">
                   {consumerAnalytics.wrongCardFindings.map((item) => (
                     <div
                       key={item._id}
@@ -1044,14 +1036,14 @@ export default function DashboardPage() {
                           {item.merchant}{' '}
                           <span className="text-slate-400 font-normal">({item.category})</span>
                         </span>
-                        <span className="font-mono text-[#FF7A8A]">
+                        <span className="font-mono text-[#F85C70]">
                           +${item.missed.toFixed(2)} missed
                         </span>
                       </div>
                       <div className="text-[11px] text-slate-400">
                         Paid <strong className="text-slate-200">${item.amount.toFixed(2)}</strong>{' '}
                         with <span className="text-slate-200">{item.usedCardName}</span> at{' '}
-                        <span className="text-[#FF7A8A] font-mono">
+                        <span className="text-[#F85C70] font-mono">
                           {(item.actualRate * 100).toFixed(1)}%
                         </span>
                         .
@@ -1074,7 +1066,7 @@ export default function DashboardPage() {
 
               <div className="p-2.5 rounded bg-[#0B1120] border border-[#1E2B48] flex items-center justify-between text-xs">
                 <span className="text-slate-400">Potential Extra Wallet Cash Back</span>
-                <span className="font-mono font-bold text-[#FF7A8A]">
+                <span className="font-mono font-bold text-[#F85C70]">
                   +${consumerAnalytics.totalMissedRewardsInWallet.toFixed(2)}
                 </span>
               </div>
@@ -1084,7 +1076,7 @@ export default function DashboardPage() {
           {/* =================================================================
               CONNECTED CREDIT CARDS TABLE
           ================================================================= */}
-          <div className="panel overflow-hidden min-h-[240px]">
+          <div className="panel overflow-hidden">
             <div className="px-6 py-4 bg-[#0D1426] border-b border-[#1E2B48] flex items-center justify-between gap-4">
               <div>
                 <h2 className="text-sm font-bold text-white">Connected Credit Cards</h2>
@@ -1093,14 +1085,13 @@ export default function DashboardPage() {
                   details
                 </p>
               </div>
-              <div className="flex flex-wrap items-center gap-2.5">
+              <div className="flex items-center gap-2.5">
                 <input
                   type="text"
-                  aria-label="Filter connected credit cards"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Filter cards (name, network, last 4)..."
-                  className="field-input py-1.5 text-xs w-full sm:w-64"
+                  className="field-input py-1.5 text-xs w-64"
                 />
                 <button
                   type="button"
@@ -1120,7 +1111,7 @@ export default function DashboardPage() {
             </div>
 
             {cardError && !showAddCardModal && (
-              <div className="mx-6 mt-4 p-3 rounded bg-[#F85C70]/10 border border-[#F85C70]/40 text-xs text-[#FF7A8A]">
+              <div className="mx-6 mt-4 p-3 rounded bg-[#F85C70]/10 border border-[#F85C70]/40 text-xs text-[#F85C70]">
                 {cardError}
               </div>
             )}
@@ -1149,7 +1140,7 @@ export default function DashboardPage() {
                 </div>
 
                 {cardError && (
-                  <div className="p-3 rounded bg-[#F85C70]/10 border border-[#F85C70]/40 text-xs text-[#FF7A8A]">
+                  <div className="p-3 rounded bg-[#F85C70]/10 border border-[#F85C70]/40 text-xs text-[#F85C70]">
                     {cardError}
                   </div>
                 )}
@@ -1159,7 +1150,7 @@ export default function DashboardPage() {
                   <div className="text-[11px] text-slate-400">
                     Choose a Card Product Template:
                   </div>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+                  <div className="grid grid-cols-6 gap-2">
                     {mergedCardProducts.map((prod) => {
                       const isSelected =
                         newCard.cardName.toLowerCase() === prod.name.toLowerCase();
@@ -1184,13 +1175,12 @@ export default function DashboardPage() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
-                  <div className="lg:col-span-3">
-                    <label htmlFor="add-card-name" className="block text-xs text-slate-300 mb-1">
-                      Card Name <span className="text-[#FF7A8A]">*</span>
+                <div className="grid grid-cols-12 gap-3">
+                  <div className="col-span-3">
+                    <label className="block text-[11px] text-slate-400 mb-1">
+                      Card Name <span className="text-[#F85C70]">*</span>
                     </label>
                     <input
-                      id="add-card-name"
                       type="text"
                       required
                       maxLength={50}
@@ -1200,80 +1190,69 @@ export default function DashboardPage() {
                     />
                   </div>
 
-                  <div className="lg:col-span-2">
-                    <label htmlFor="add-card-last4" className="block text-xs text-slate-300 mb-1">
-                      Last 4 <span className="text-[#FF7A8A]">*</span>
+                  <div className="col-span-2">
+                    <label className="block text-[11px] text-slate-400 mb-1">
+                      Last 4 <span className="text-[#F85C70]">*</span>
                     </label>
                     <input
-                      id="add-card-last4"
                       type="text"
                       required
                       maxLength={4}
                       pattern="\d{4}"
-                      placeholder="1234"
                       value={newCard.last4}
                       onChange={(e) => setNewCard({ ...newCard, last4: e.target.value })}
                       className="field-input py-1.5 text-xs font-mono"
                     />
                   </div>
 
-                  <div className="lg:col-span-2">
-                    <label htmlFor="add-card-limit" className="block text-xs text-slate-300 mb-1">
-                      Limit ($) <span className="text-[#FF7A8A]">*</span>
+                  <div className="col-span-2">
+                    <label className="block text-[11px] text-slate-400 mb-1">
+                      Limit ($) <span className="text-[#F85C70]">*</span>
                     </label>
                     <input
-                      id="add-card-limit"
                       type="number"
                       required
                       min="0"
                       step="1"
-                      placeholder="5000"
                       value={newCard.creditLimit}
                       onChange={(e) => setNewCard({ ...newCard, creditLimit: e.target.value })}
                       className="field-input py-1.5 text-xs font-mono"
                     />
                   </div>
 
-                  <div className="lg:col-span-2">
-                    <label htmlFor="add-card-balance" className="block text-xs text-slate-300 mb-1">
-                      Balance ($)
-                    </label>
+                  <div className="col-span-2">
+                    <label className="block text-[11px] text-slate-400 mb-1">Balance ($)</label>
                     <input
-                      id="add-card-balance"
                       type="number"
                       min="0"
                       step="0.01"
-                      placeholder="0.00"
                       value={newCard.currentBalance}
                       onChange={(e) => setNewCard({ ...newCard, currentBalance: e.target.value })}
                       className="field-input py-1.5 text-xs font-mono"
                     />
                   </div>
 
-                  <div className="lg:col-span-1">
-                    <label htmlFor="add-card-apr" className="block text-xs text-slate-300 mb-1">
-                      APR (%) <span className="text-[#FF7A8A]">*</span>
+                  <div className="col-span-1">
+                    <label className="block text-[11px] text-slate-400 mb-1">
+                      APR (%) <span className="text-[#F85C70]">*</span>
                     </label>
                     <input
-                      id="add-card-apr"
                       type="number"
                       required
                       min="0"
                       max="100"
                       step="0.01"
-                      placeholder="19.99"
                       value={newCard.apr}
                       onChange={(e) => setNewCard({ ...newCard, apr: e.target.value })}
                       className="field-input py-1.5 text-xs font-mono"
                     />
                   </div>
 
-                  <div className="lg:col-span-2">
-                    <label htmlFor="add-card-exp" className="block text-xs text-slate-300 mb-1">
-                      Exp (MM/YYYY) <span className="text-[#FF7A8A]">*</span>
+                  <div className="col-span-2">
+                    <label className="block text-[11px] text-slate-400 mb-1">
+                      Exp (MM/YYYY) <span className="text-[#F85C70]">*</span>
                     </label>
                     <input
-                      id="add-card-exp"
                       type="text"
                       required
                       placeholder="08/2029"
@@ -1294,7 +1273,6 @@ export default function DashboardPage() {
             )}
 
             {filteredAndSortedCards.length > 0 ? (
-              <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
                   <tr className="border-b border-[#1E2B48] text-slate-400 bg-[#0B1120]/60 select-none">
@@ -1352,7 +1330,7 @@ export default function DashboardPage() {
                             className={`px-2 py-0.5 rounded text-[11px] font-medium ${
                               card.status === 'active'
                                 ? 'bg-emerald-500/15 text-emerald-300'
-                                : 'bg-[#F85C70]/15 text-[#FF7A8A]'
+                                : 'bg-[#F85C70]/15 text-[#F85C70]'
                             }`}
                           >
                             {card.status || 'active'}
@@ -1384,7 +1362,7 @@ export default function DashboardPage() {
                             type="button"
                             disabled={deletingCardId === card._id}
                             onClick={(e) => handleDeleteCard(e, card._id)}
-                            className="px-2.5 py-1 rounded bg-[#F85C70]/15 hover:bg-[#F85C70]/30 text-[#FF7A8A] text-[11px] font-medium transition-colors"
+                            className="px-2.5 py-1 rounded bg-[#F85C70]/15 hover:bg-[#F85C70]/30 text-[#F85C70] text-[11px] font-medium transition-colors"
                           >
                             {deletingCardId === card._id ? 'Removing...' : 'Remove'}
                           </button>
@@ -1394,9 +1372,8 @@ export default function DashboardPage() {
                   })}
                 </tbody>
               </table>
-              </div>
             ) : (
-              <div className="p-8 text-center text-xs text-slate-300">
+              <div className="p-8 text-center text-xs text-slate-400">
                 {searchQuery
                   ? `No cards matching "${searchQuery}".`
                   : `No credit cards found for @${user.username}. Click "+ Add Card" to add one.`}
@@ -1459,7 +1436,7 @@ export default function DashboardPage() {
           {/* =================================================================
               TRANSACTIONS TABLE
           ================================================================= */}
-          <div className="panel overflow-hidden min-h-[320px]">
+          <div className="panel overflow-hidden">
             <div className="px-6 py-4 bg-[#0D1426] border-b border-[#1E2B48] flex items-center justify-between gap-4">
               <div>
                 <h2 className="text-sm font-bold text-white">Card Transactions &amp; Rewards</h2>
@@ -1468,12 +1445,11 @@ export default function DashboardPage() {
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2.5">
+              <div className="flex items-center gap-2.5">
                 <select
-                  aria-label="Filter transactions by category"
                   value={transCategoryFilter}
                   onChange={(e) => setTransCategoryFilter(e.target.value)}
-                  className="field-input py-1.5 text-xs w-full sm:w-40"
+                  className="field-input py-1.5 text-xs w-40"
                 >
                   <option value="ALL">All Categories</option>
                   {TRANSACTION_CATEGORIES.map((cat) => (
@@ -1484,11 +1460,10 @@ export default function DashboardPage() {
                 </select>
                 <input
                   type="text"
-                  aria-label="Search transactions"
                   value={transSearch}
                   onChange={(e) => setTransSearch(e.target.value)}
                   placeholder="Search merchant, card..."
-                  className="field-input py-1.5 text-xs w-full sm:w-56"
+                  className="field-input py-1.5 text-xs w-56"
                 />
                 <button
                   type="button"
@@ -1513,7 +1488,7 @@ export default function DashboardPage() {
             </div>
 
             {transError && !showAddTransModal && (
-              <div className="mx-6 mt-4 p-3 rounded bg-[#F85C70]/10 border border-[#F85C70]/40 text-xs text-[#FF7A8A]">
+              <div className="mx-6 mt-4 p-3 rounded bg-[#F85C70]/10 border border-[#F85C70]/40 text-xs text-[#F85C70]">
                 {transError}
               </div>
             )}
@@ -1543,18 +1518,17 @@ export default function DashboardPage() {
                 </div>
 
                 {transError && (
-                  <div className="p-3 rounded bg-[#F85C70]/10 border border-[#F85C70]/40 text-xs text-[#FF7A8A]">
+                  <div className="p-3 rounded bg-[#F85C70]/10 border border-[#F85C70]/40 text-xs text-[#F85C70]">
                     {transError}
                   </div>
                 )}
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
-                  <div className="lg:col-span-4">
-                    <label htmlFor="tx-card-id" className="block text-xs text-slate-300 mb-1">
-                      Credit Card Used <span className="text-[#FF7A8A]">*</span>
+                <div className="grid grid-cols-12 gap-3">
+                  <div className="col-span-4">
+                    <label className="block text-[11px] text-slate-400 mb-1">
+                      Credit Card Used <span className="text-[#F85C70]">*</span>
                     </label>
                     <select
-                      id="tx-card-id"
                       required
                       value={newTrans.cardId}
                       onChange={(e) => setNewTrans({ ...newTrans, cardId: e.target.value })}
@@ -1571,12 +1545,11 @@ export default function DashboardPage() {
                     </select>
                   </div>
 
-                  <div className="lg:col-span-3">
-                    <label htmlFor="tx-merchant" className="block text-xs text-slate-300 mb-1">
-                      Merchant <span className="text-[#FF7A8A]">*</span>
+                  <div className="col-span-3">
+                    <label className="block text-[11px] text-slate-400 mb-1">
+                      Merchant <span className="text-[#F85C70]">*</span>
                     </label>
                     <input
-                      id="tx-merchant"
                       type="text"
                       required
                       maxLength={100}
@@ -1587,12 +1560,11 @@ export default function DashboardPage() {
                     />
                   </div>
 
-                  <div className="lg:col-span-3">
-                    <label htmlFor="tx-category" className="block text-xs text-slate-300 mb-1">
-                      Category <span className="text-[#FF7A8A]">*</span>
+                  <div className="col-span-3">
+                    <label className="block text-[11px] text-slate-400 mb-1">
+                      Category <span className="text-[#F85C70]">*</span>
                     </label>
                     <select
-                      id="tx-category"
                       required
                       value={newTrans.category}
                       onChange={(e) => setNewTrans({ ...newTrans, category: e.target.value })}
@@ -1606,12 +1578,11 @@ export default function DashboardPage() {
                     </select>
                   </div>
 
-                  <div className="lg:col-span-2">
-                    <label htmlFor="tx-amount" className="block text-xs text-slate-300 mb-1">
-                      Amount ($) <span className="text-[#FF7A8A]">*</span>
+                  <div className="col-span-2">
+                    <label className="block text-[11px] text-slate-400 mb-1">
+                      Amount ($) <span className="text-[#F85C70]">*</span>
                     </label>
                     <input
-                      id="tx-amount"
                       type="number"
                       required
                       min="0.01"
@@ -1633,7 +1604,6 @@ export default function DashboardPage() {
             )}
 
             {filteredAndSortedTransactions.length > 0 ? (
-              <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
                   <tr className="border-b border-[#1E2B48] text-slate-400 bg-[#0B1120]/60 select-none">
@@ -1707,9 +1677,7 @@ export default function DashboardPage() {
                             className={`px-2 py-0.5 rounded text-[11px] font-medium ${
                               tx.status === 'posted'
                                 ? 'bg-emerald-500/15 text-emerald-300'
-                                : tx.status === 'pending'
-                                ? 'bg-amber-500/15 text-amber-300'
-                                : 'bg-[#F85C70]/15 text-[#FF7A8A]'
+                                : 'bg-[#F85C70]/15 text-[#F85C70]'
                             }`}
                           >
                             {tx.status}
@@ -1729,7 +1697,7 @@ export default function DashboardPage() {
                             type="button"
                             disabled={deletingTransId === tx._id}
                             onClick={(e) => handleDeleteTransaction(e, tx._id)}
-                            className="px-2.5 py-1 rounded bg-[#F85C70]/15 hover:bg-[#F85C70]/30 text-[#FF7A8A] text-[11px] font-medium transition-colors"
+                            className="px-2.5 py-1 rounded bg-[#F85C70]/15 hover:bg-[#F85C70]/30 text-[#F85C70] text-[11px] font-medium transition-colors"
                           >
                             {deletingTransId === tx._id ? 'Removing...' : 'Remove'}
                           </button>
@@ -1739,9 +1707,8 @@ export default function DashboardPage() {
                   })}
                 </tbody>
               </table>
-              </div>
             ) : (
-              <div className="p-8 text-center text-xs text-slate-300">
+              <div className="p-8 text-center text-xs text-slate-400">
                 {transSearch || transCategoryFilter !== 'ALL'
                   ? 'No transactions match your current filter.'
                   : `No transactions recorded for @${user.username}. Click "+ Log Transaction" to create one.`}
@@ -1860,22 +1827,20 @@ export default function DashboardPage() {
 
               <div className="p-6 space-y-6">
                 {companyError && (
-                  <div className="p-3 rounded bg-[#F85C70]/10 border border-[#F85C70]/40 text-xs text-[#FF7A8A]">
+                  <div className="p-3 rounded bg-[#F85C70]/10 border border-[#F85C70]/40 text-xs text-[#F85C70]">
                     {companyError}
                   </div>
                 )}
 
                 {/* Day / Week / Month Customer Spending KPIs */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                  <button
-                    type="button"
-                    aria-pressed={companyHorizon === 'day'}
+                <div className="grid grid-cols-4 gap-4">
+                  <div
                     onClick={() => setCompanyHorizon('day')}
-                    className={`panel-inset p-4 text-left cursor-pointer transition-colors ${
+                    className={`panel-inset p-4 cursor-pointer transition-colors ${
                       companyHorizon === 'day' ? 'border-[#7E8EF7]' : ''
                     }`}
                   >
-                    <div className="text-xs font-semibold uppercase text-slate-300">
+                    <div className="text-[11px] font-semibold uppercase text-slate-400">
                       TOTAL CUSTOMER SPEND (DAY)
                     </div>
                     <div className="text-2xl font-bold text-white tabular-nums mt-1">
@@ -1885,74 +1850,70 @@ export default function DashboardPage() {
                         maximumFractionDigits: 2,
                       })}
                     </div>
-                    <div className="text-xs text-slate-300 mt-0.5">
+                    <div className="text-xs text-slate-500 mt-0.5">
                       {dayStats.transactions || 0} transaction(s) · Last 24 hours
                     </div>
-                  </button>
+                  </div>
 
-                  <button
-                    type="button"
-                    aria-pressed={companyHorizon === 'week'}
+                  <div
                     onClick={() => setCompanyHorizon('week')}
-                    className={`panel-inset p-4 text-left cursor-pointer transition-colors ${
+                    className={`panel-inset p-4 cursor-pointer transition-colors ${
                       companyHorizon === 'week' ? 'border-[#7E8EF7]' : ''
                     }`}
                   >
-                    <div className="text-xs font-semibold uppercase text-slate-300">
+                    <div className="text-[11px] font-semibold uppercase text-slate-400">
                       TOTAL CUSTOMER SPEND (WEEK)
                     </div>
-                    <div className="text-2xl font-bold text-[#96A4FA] tabular-nums mt-1">
+                    <div className="text-2xl font-bold text-[#7E8EF7] tabular-nums mt-1">
                       $
                       {Number(weekStats.totalSpend || 0).toLocaleString(undefined, {
                         minimumFractionDigits: 2,
                         maximumFractionDigits: 2,
                       })}
                     </div>
-                    <div className="text-xs text-slate-300 mt-0.5">
+                    <div className="text-xs text-slate-500 mt-0.5">
                       {weekStats.transactions || 0} transaction(s) · Last 7 days
                     </div>
-                  </button>
+                  </div>
 
-                  <button
-                    type="button"
-                    aria-pressed={companyHorizon === 'month'}
+                  <div
                     onClick={() => setCompanyHorizon('month')}
-                    className={`panel-inset p-4 text-left cursor-pointer transition-colors ${
+                    className={`panel-inset p-4 cursor-pointer transition-colors ${
                       companyHorizon === 'month' ? 'border-[#7E8EF7]' : ''
                     }`}
                   >
-                    <div className="text-xs font-semibold uppercase text-slate-300">
+                    <div className="text-[11px] font-semibold uppercase text-slate-400">
                       TOTAL CUSTOMER SPEND (MONTH)
                     </div>
-                    <div className="text-2xl font-bold text-emerald-300 tabular-nums mt-1">
+                    <div className="text-2xl font-bold text-emerald-400 tabular-nums mt-1">
                       $
                       {Number(monthStats.totalSpend || 0).toLocaleString(undefined, {
                         minimumFractionDigits: 2,
                         maximumFractionDigits: 2,
                       })}
                     </div>
-                    <div className="text-xs text-slate-300 mt-0.5">
+                    <div className="text-xs text-slate-500 mt-0.5">
                       {monthStats.transactions || 0} transaction(s) · Last 30 days
                     </div>
-                  </button>
+                  </div>
 
                   <div className="panel-inset p-4">
-                    <div className="text-xs font-semibold uppercase text-slate-300">
+                    <div className="text-[11px] font-semibold uppercase text-slate-400">
                       REWARD MAXIMIZATION ({companyHorizon.toUpperCase()})
                     </div>
-                    <div className="text-2xl font-bold text-[#FF7A8A] tabular-nums mt-1">
+                    <div className="text-2xl font-bold text-[#F85C70] tabular-nums mt-1">
                       {Number(activeStats.bestCardUsagePct || 0).toFixed(1)}%
                     </div>
-                    <div className="text-xs text-slate-300 mt-0.5">
+                    <div className="text-xs text-slate-500 mt-0.5">
                       Rewards paid: ${Number(activeStats.rewardsPaid || 0).toFixed(2)} (
                       {activeStats.transactions || 0} txns)
                     </div>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <div className="grid grid-cols-12 gap-5">
                   {/* Left: Customer Spending & Reward Maximization Analysis by Category */}
-                  <div className="lg:col-span-7 panel-inset p-5 min-h-[540px] space-y-4">
+                  <div className="col-span-7 panel-inset p-5 space-y-4">
                     <div className="flex items-center justify-between border-b border-[#1A2540] pb-2.5">
                       <div>
                         <span className="text-sm font-bold text-white">
@@ -2036,7 +1997,7 @@ export default function DashboardPage() {
                   </div>
 
                   {/* Right: Credit Card Company Product Portfolio + Create Product Form */}
-                  <div className="lg:col-span-5 panel-inset p-5 min-h-[540px] flex flex-col justify-between space-y-4">
+                  <div className="col-span-5 panel-inset p-5 flex flex-col justify-between space-y-4">
                     <div className="space-y-3">
                       <div className="flex items-center justify-between border-b border-[#1A2540] pb-2.5 gap-2">
                         <div>
@@ -2074,7 +2035,7 @@ export default function DashboardPage() {
                           </div>
 
                           {productFormError && (
-                            <div className="p-2.5 rounded bg-[#F85C70]/10 border border-[#F85C70]/40 text-xs text-[#FF7A8A]">
+                            <div className="p-2.5 rounded bg-[#F85C70]/10 border border-[#F85C70]/40 text-xs text-[#F85C70]">
                               {productFormError}
                             </div>
                           )}
@@ -2082,7 +2043,7 @@ export default function DashboardPage() {
                           <div className="grid grid-cols-2 gap-2.5">
                             <div className="col-span-2">
                               <label className="block text-[11px] text-slate-400 mb-1">
-                                Product Name <span className="text-[#FF7A8A]">*</span>
+                                Product Name <span className="text-[#F85C70]">*</span>
                               </label>
                               <input
                                 type="text"
@@ -2099,7 +2060,7 @@ export default function DashboardPage() {
 
                             <div>
                               <label className="block text-[11px] text-slate-400 mb-1">
-                                Network <span className="text-[#FF7A8A]">*</span>
+                                Network <span className="text-[#F85C70]">*</span>
                               </label>
                               <select
                                 value={newProduct.network}
@@ -2134,7 +2095,7 @@ export default function DashboardPage() {
 
                             <div className="col-span-2">
                               <label className="block text-[11px] text-slate-400 mb-1">
-                                Base Reward Rate (%) <span className="text-[#FF7A8A]">*</span>
+                                Base Reward Rate (%) <span className="text-[#F85C70]">*</span>
                               </label>
                               <input
                                 type="number"
@@ -2148,7 +2109,7 @@ export default function DashboardPage() {
                                 }
                                 className="field-input py-1.5 text-xs font-mono"
                               />
-                              <p className="text-[10px] text-slate-300 mt-0.5">
+                              <p className="text-[10px] text-slate-500 mt-0.5">
                                 Values above 1 convert from % to decimal (1.5 → 0.015). For 1% use
                                 0.01 or 1.5 for 1.5%.
                               </p>
@@ -2286,7 +2247,7 @@ export default function DashboardPage() {
             </div>
 
             {adminError && (
-              <div className="p-3 rounded bg-[#F85C70]/10 border border-[#F85C70]/40 text-xs text-[#FF7A8A]">
+              <div className="p-3 rounded bg-[#F85C70]/10 border border-[#F85C70]/40 text-xs text-[#F85C70]">
                 {adminError}
               </div>
             )}
@@ -2296,11 +2257,10 @@ export default function DashboardPage() {
               </div>
             )}
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div className="grid grid-cols-3 gap-5">
               {/* Create Credit Card Company Account */}
               <form
                 onSubmit={handleCreateCompanyUser}
-                autoComplete="off"
                 className="panel-inset p-4 space-y-3 text-xs"
               >
                 <div className="font-bold text-white border-b border-[#1E2B48] pb-2">
@@ -2309,9 +2269,6 @@ export default function DashboardPage() {
                 <div className="grid grid-cols-2 gap-2">
                   <input
                     type="text"
-                    name="new-company-first-name"
-                    aria-label="Company contact first name"
-                    autoComplete="off"
                     required
                     placeholder="First name"
                     value={newCompanyForm.firstName}
@@ -2322,9 +2279,6 @@ export default function DashboardPage() {
                   />
                   <input
                     type="text"
-                    name="new-company-last-name"
-                    aria-label="Company contact last name"
-                    autoComplete="off"
                     required
                     placeholder="Last name"
                     value={newCompanyForm.lastName}
@@ -2336,9 +2290,6 @@ export default function DashboardPage() {
                 </div>
                 <input
                   type="text"
-                  name="new-company-org"
-                  aria-label="Company name"
-                  autoComplete="off"
                   required
                   placeholder="Company Name (e.g. Chase, Amex)"
                   value={newCompanyForm.companyName}
@@ -2349,11 +2300,6 @@ export default function DashboardPage() {
                 />
                 <input
                   type="text"
-                  name="new-company-username"
-                  aria-label="New company username"
-                  autoComplete="off"
-                  data-lpignore="true"
-                  data-1p-ignore="true"
                   required
                   placeholder="Username"
                   value={newCompanyForm.username}
@@ -2364,9 +2310,6 @@ export default function DashboardPage() {
                 />
                 <input
                   type="email"
-                  name="new-company-email"
-                  aria-label="New company email"
-                  autoComplete="off"
                   required
                   placeholder="Email"
                   value={newCompanyForm.email}
@@ -2375,11 +2318,6 @@ export default function DashboardPage() {
                 />
                 <input
                   type="password"
-                  name="new-company-password"
-                  aria-label="New company password"
-                  autoComplete="new-password"
-                  data-lpignore="true"
-                  data-1p-ignore="true"
                   required
                   placeholder="Password (8+ chars & special char)"
                   value={newCompanyForm.password}
@@ -2394,20 +2332,13 @@ export default function DashboardPage() {
               </form>
 
               {/* Create Admin Account */}
-              <form
-                onSubmit={handleCreateAdminUser}
-                autoComplete="off"
-                className="panel-inset p-4 space-y-3 text-xs"
-              >
+              <form onSubmit={handleCreateAdminUser} className="panel-inset p-4 space-y-3 text-xs">
                 <div className="font-bold text-white border-b border-[#1E2B48] pb-2">
                   Create Admin Account
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <input
                     type="text"
-                    name="new-admin-first-name"
-                    aria-label="New admin first name"
-                    autoComplete="off"
                     required
                     placeholder="First name"
                     value={newAdminForm.firstName}
@@ -2418,9 +2349,6 @@ export default function DashboardPage() {
                   />
                   <input
                     type="text"
-                    name="new-admin-last-name"
-                    aria-label="New admin last name"
-                    autoComplete="off"
                     required
                     placeholder="Last name"
                     value={newAdminForm.lastName}
@@ -2430,11 +2358,6 @@ export default function DashboardPage() {
                 </div>
                 <input
                   type="text"
-                  name="new-admin-username"
-                  aria-label="New admin username"
-                  autoComplete="off"
-                  data-lpignore="true"
-                  data-1p-ignore="true"
                   required
                   placeholder="Username"
                   value={newAdminForm.username}
@@ -2443,9 +2366,6 @@ export default function DashboardPage() {
                 />
                 <input
                   type="email"
-                  name="new-admin-email"
-                  aria-label="New admin email"
-                  autoComplete="off"
                   required
                   placeholder="Email"
                   value={newAdminForm.email}
@@ -2454,11 +2374,6 @@ export default function DashboardPage() {
                 />
                 <input
                   type="password"
-                  name="new-admin-password"
-                  aria-label="New admin password"
-                  autoComplete="new-password"
-                  data-lpignore="true"
-                  data-1p-ignore="true"
                   required
                   placeholder="Password (8+ chars & special char)"
                   value={newAdminForm.password}
@@ -2473,7 +2388,6 @@ export default function DashboardPage() {
               {/* Reset User Password */}
               <form
                 onSubmit={handleAdminResetPassword}
-                autoComplete="off"
                 className="panel-inset p-4 space-y-3 text-xs"
               >
                 <div className="font-bold text-white border-b border-[#1E2B48] pb-2">
@@ -2481,11 +2395,6 @@ export default function DashboardPage() {
                 </div>
                 <input
                   type="text"
-                  name="reset-target-user-id"
-                  aria-label="Target user ID"
-                  autoComplete="off"
-                  data-lpignore="true"
-                  data-1p-ignore="true"
                   required
                   placeholder="Select a user below or enter User ID"
                   value={passwordResetForm.userId}
@@ -2496,11 +2405,6 @@ export default function DashboardPage() {
                 />
                 <input
                   type="password"
-                  name="reset-new-password"
-                  aria-label="New password for user"
-                  autoComplete="new-password"
-                  data-lpignore="true"
-                  data-1p-ignore="true"
                   required
                   placeholder="New Password (8+ chars & special char)"
                   value={passwordResetForm.password}
