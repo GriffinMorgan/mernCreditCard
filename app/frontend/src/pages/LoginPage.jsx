@@ -97,15 +97,15 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="max-w-[1400px] mx-auto px-8 py-14 flex justify-center">
+    <div className="max-w-[1400px] mx-auto px-4 sm:px-8 py-12 sm:py-14 flex justify-center">
       <div className="w-full max-w-md space-y-4">
-        <div className="panel p-8 space-y-6">
-          <div className="flex items-start justify-between border-b border-[#1E2B48] pb-5">
+        <div className="panel p-6 sm:p-8 space-y-6">
+          <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#1E2B48] pb-5">
             <div>
               <h1 className="text-2xl font-bold text-white">
                 {mode === 'login' ? 'Sign in to SpendSignal' : 'Create a New Account'}
               </h1>
-              <p className="text-xs text-slate-400 mt-1">
+              <p className="text-xs text-slate-300 mt-1">
                 {mode === 'login'
                   ? 'Enter your credentials to access your assigned portal.'
                   : 'Complete the fields below to register your account.'}
@@ -115,20 +115,22 @@ export default function LoginPage() {
             <div className="inline-flex p-0.5 rounded bg-[#090E1A] border border-[#1E2B48] shrink-0">
               <button
                 type="button"
+                aria-pressed={mode === 'login'}
                 onClick={() => {
                   setMode('login');
                   setErrorBanner(null);
                 }}
-                className={`px-3 py-1.5 rounded-xs text-xs font-medium transition-colors ${
+                className={`px-3 py-1.5 rounded text-xs font-medium transition-colors ${
                   mode === 'login'
                     ? 'bg-[#7E8EF7] text-[#090E1A] font-semibold'
-                    : 'text-slate-400 hover:text-white'
+                    : 'text-slate-300 hover:text-white'
                 }`}
               >
                 Sign in
               </button>
               <button
                 type="button"
+                aria-pressed={mode === 'register'}
                 onClick={() => {
                   setMode('register');
                   setUsername('');
@@ -136,10 +138,10 @@ export default function LoginPage() {
                   setErrorBanner(null);
                   setRegisteredSuccess(null);
                 }}
-                className={`px-3 py-1.5 rounded-xs text-xs font-medium transition-colors ${
+                className={`px-3 py-1.5 rounded text-xs font-medium transition-colors ${
                   mode === 'register'
                     ? 'bg-[#7E8EF7] text-[#090E1A] font-semibold'
-                    : 'text-slate-400 hover:text-white'
+                    : 'text-slate-300 hover:text-white'
                 }`}
               >
                 Register
@@ -148,30 +150,42 @@ export default function LoginPage() {
           </div>
 
           {registeredSuccess && (
-            <div className="p-3.5 rounded bg-emerald-500/10 border border-emerald-500/40 text-xs text-emerald-300">
+            <div
+              role="status"
+              aria-live="polite"
+              className="p-3.5 rounded bg-emerald-500/10 border border-emerald-500/40 text-xs text-emerald-300"
+            >
               {registeredSuccess}
             </div>
           )}
 
           {errorBanner && (
-            <div className="p-3.5 rounded bg-[#F85C70]/10 border border-[#F85C70]/40 text-xs space-y-1">
-              <div className="font-semibold text-[#F85C70]">
+            <div
+              role="alert"
+              className="p-3.5 rounded bg-[#F85C70]/10 border border-[#F85C70]/40 text-xs space-y-1"
+            >
+              <div className="font-semibold text-[#FF7A8A]">
                 Registration Error ({errorBanner.status})
               </div>
-              <div className="text-slate-200">{errorBanner.message}</div>
+              <div className="text-slate-100">{errorBanner.message}</div>
             </div>
           )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
             {mode === 'register' && (
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-1.5">
-                    First name <span className="text-[#F85C70]">*</span>
+                  <label
+                    htmlFor="reg-firstName"
+                    className="block text-xs font-medium text-slate-200 mb-1.5"
+                  >
+                    First name <span className="text-[#FF7A8A]">*</span>
                   </label>
                   <input
+                    id="reg-firstName"
                     type="text"
                     required
+                    autoComplete="given-name"
                     value={firstName}
                     onChange={(e) => setFirstName(e.target.value)}
                     placeholder="First name"
@@ -179,12 +193,17 @@ export default function LoginPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-1.5">
-                    Last name <span className="text-[#F85C70]">*</span>
+                  <label
+                    htmlFor="reg-lastName"
+                    className="block text-xs font-medium text-slate-200 mb-1.5"
+                  >
+                    Last name <span className="text-[#FF7A8A]">*</span>
                   </label>
                   <input
+                    id="reg-lastName"
                     type="text"
                     required
+                    autoComplete="family-name"
                     value={lastName}
                     onChange={(e) => setLastName(e.target.value)}
                     placeholder="Last name"
@@ -195,12 +214,17 @@ export default function LoginPage() {
             )}
 
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1.5">
-                Username / Login <span className="text-[#F85C70]">*</span>
+              <label
+                htmlFor="auth-username"
+                className="block text-xs font-medium text-slate-200 mb-1.5"
+              >
+                Username / Login <span className="text-[#FF7A8A]">*</span>
               </label>
               <input
+                id="auth-username"
                 type="text"
                 required
+                autoComplete="username"
                 minLength={mode === 'register' ? 3 : undefined}
                 maxLength={mode === 'register' ? 30 : undefined}
                 value={username}
@@ -212,12 +236,17 @@ export default function LoginPage() {
 
             {mode === 'register' && (
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">
-                  Email address <span className="text-[#F85C70]">*</span>
+                <label
+                  htmlFor="reg-email"
+                  className="block text-xs font-medium text-slate-200 mb-1.5"
+                >
+                  Email address <span className="text-[#FF7A8A]">*</span>
                 </label>
                 <input
+                  id="reg-email"
                   type="email"
                   required
+                  autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="name@example.com"
@@ -228,20 +257,22 @@ export default function LoginPage() {
 
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="text-xs font-medium text-slate-300">
-                  Password <span className="text-[#F85C70]">*</span>
+                <label htmlFor="auth-password" className="text-xs font-medium text-slate-200">
+                  Password <span className="text-[#FF7A8A]">*</span>
                 </label>
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
-                  className="text-[11px] text-slate-400 hover:text-slate-200"
+                  className="text-xs text-slate-300 hover:text-white px-1 py-0.5"
                 >
                   {showPassword ? 'Hide' : 'Show'}
                 </button>
               </div>
               <input
+                id="auth-password"
                 type={showPassword ? 'text' : 'password'}
                 required
+                autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder={
@@ -253,22 +284,22 @@ export default function LoginPage() {
               />
 
               {mode === 'register' && (
-                <div className="mt-2 p-2.5 rounded bg-[#0B1120] border border-[#1E2B48] space-y-1 text-[11px]">
-                  <div className="text-slate-400 font-medium">Password Requirements:</div>
+                <div className="mt-2 p-2.5 rounded bg-[#0B1120] border border-[#1E2B48] space-y-1 text-xs">
+                  <div className="text-slate-200 font-medium">Password Requirements:</div>
                   <div
                     className={`flex items-center gap-1.5 ${
-                      passwordCheck.minLengthOk ? 'text-emerald-400' : 'text-slate-400'
+                      passwordCheck.minLengthOk ? 'text-emerald-300' : 'text-slate-300'
                     }`}
                   >
-                    <span>{passwordCheck.minLengthOk ? '✓' : '○'}</span>
+                    <span aria-hidden="true">{passwordCheck.minLengthOk ? '✓' : '○'}</span>
                     <span>At least 8 characters long</span>
                   </div>
                   <div
                     className={`flex items-center gap-1.5 ${
-                      passwordCheck.hasSpecialChar ? 'text-emerald-400' : 'text-slate-400'
+                      passwordCheck.hasSpecialChar ? 'text-emerald-300' : 'text-slate-300'
                     }`}
                   >
-                    <span>{passwordCheck.hasSpecialChar ? '✓' : '○'}</span>
+                    <span aria-hidden="true">{passwordCheck.hasSpecialChar ? '✓' : '○'}</span>
                     <span>Contains at least one special character (e.g. ! @ # $ %)</span>
                   </div>
                 </div>
@@ -292,7 +323,7 @@ export default function LoginPage() {
             </div>
           </form>
 
-          <div className="pt-4 border-t border-[#1E2B48] text-center text-xs text-slate-400">
+          <div className="pt-4 border-t border-[#1E2B48] text-center text-xs text-slate-300">
             {mode === 'login' ? (
               <span>
                 Don&apos;t have an account?{' '}
@@ -305,7 +336,7 @@ export default function LoginPage() {
                     setErrorBanner(null);
                     setRegisteredSuccess(null);
                   }}
-                  className="text-[#7E8EF7] hover:underline font-medium"
+                  className="text-[#96A4FA] hover:underline font-medium"
                 >
                   Register for a new account
                 </button>
@@ -319,7 +350,7 @@ export default function LoginPage() {
                     setMode('login');
                     setErrorBanner(null);
                   }}
-                  className="text-[#7E8EF7] hover:underline font-medium"
+                  className="text-[#96A4FA] hover:underline font-medium"
                 >
                   Sign in
                 </button>

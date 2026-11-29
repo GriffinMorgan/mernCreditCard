@@ -13,7 +13,7 @@ export default function SpendSignalLogo({
 
   return (
     <div className="inline-flex items-center gap-2.5 select-none">
-      <div className="inline-flex items-end gap-[3px]">
+      <div className="inline-flex items-end gap-[3px]" aria-hidden="true">
         <span
           style={{ height: `${dims.h1}px`, width: `${dims.w}px` }}
           className="bg-[#F85C70] rounded-[1px] inline-block"
@@ -30,7 +30,7 @@ export default function SpendSignalLogo({
 
       <span
         className={`font-bold text-white ${dims.text} ${
-          uppercase ? ' tracking-[0.12em] uppercase text-sm' : 'tracking-tight'
+          uppercase ? 'tracking-[0.12em] uppercase text-sm' : 'tracking-tight'
         }`}
       >
         SpendSignal
@@ -38,8 +38,10 @@ export default function SpendSignalLogo({
 
       {portalBadge && (
         <>
-          <span className="h-4 w-px bg-[#243252] mx-1" />
-          <span className="text-xs font-medium text-slate-400">{portalBadge}</span>
+          <span className="hidden sm:inline-block h-4 w-px bg-[#2C3E6B] mx-1" aria-hidden="true" />
+          <span className="hidden sm:inline text-xs font-medium text-slate-300">
+            {portalBadge}
+          </span>
         </>
       )}
     </div>
