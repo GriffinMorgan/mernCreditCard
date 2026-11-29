@@ -4,8 +4,8 @@ import { AuthProvider } from './context/AuthContext';
 import Navbar from './components/Navbar';
 import SpendSignalLogo from './components/SpendSignalLogo';
 import LandingPage from './pages/LandingPage';
+import LoginPage from './pages/LoginPage';
 
-const LoginPage = lazy(() => import('./pages/LoginPage'));
 const VerifyEmailPage = lazy(() => import('./pages/VerifyEmailPage'));
 const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage'));
 const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'));
@@ -38,7 +38,7 @@ export default function App() {
 
           <Navbar />
 
-          <main id="main-content" className="flex-1">
+          <main id="main-content" className="flex-1 min-h-[calc(100vh-120px)]">
             <Suspense fallback={<PageFallback />}>
               <Routes>
                 <Route path="/" element={<LandingPage />} />

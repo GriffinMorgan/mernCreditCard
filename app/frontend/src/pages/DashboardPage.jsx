@@ -932,7 +932,7 @@ export default function DashboardPage() {
           {/* 2 Consumer Analytics Panels: Category Breakdown Circle + Right-Card Spend Analysis */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
             {/* Panel 1: Spending Breakdown Circle */}
-            <div className="lg:col-span-5 panel p-5 flex flex-col justify-between space-y-4">
+            <div className="lg:col-span-5 panel p-5 min-h-[300px] flex flex-col justify-between space-y-4">
               <div className="flex items-center justify-between border-b border-[#1E2B48] pb-2.5">
                 <div>
                   <h2 className="text-sm font-bold text-white">Spending Breakdown Circle</h2>
@@ -1014,7 +1014,7 @@ export default function DashboardPage() {
             </div>
 
             {/* Panel 2: Right-Card Spending Analysis */}
-            <div className="lg:col-span-7 panel p-5 flex flex-col justify-between space-y-4">
+            <div className="lg:col-span-7 panel p-5 min-h-[300px] flex flex-col justify-between space-y-4">
               <div className="flex items-center justify-between border-b border-[#1E2B48] pb-2.5">
                 <div>
                   <h2 className="text-sm font-bold text-white">Right-Card Spend Analysis</h2>
@@ -1080,7 +1080,7 @@ export default function DashboardPage() {
           {/* =================================================================
               CONNECTED CREDIT CARDS TABLE
           ================================================================= */}
-          <div className="panel overflow-hidden">
+          <div className="panel overflow-hidden min-h-[240px]">
             <div className="px-6 py-4 bg-[#0D1426] border-b border-[#1E2B48] flex items-center justify-between gap-4">
               <div>
                 <h2 className="text-sm font-bold text-white">Connected Credit Cards</h2>
@@ -1451,7 +1451,7 @@ export default function DashboardPage() {
           {/* =================================================================
               TRANSACTIONS TABLE
           ================================================================= */}
-          <div className="panel overflow-hidden">
+          <div className="panel overflow-hidden min-h-[320px]">
             <div className="px-6 py-4 bg-[#0D1426] border-b border-[#1E2B48] flex items-center justify-between gap-4">
               <div>
                 <h2 className="text-sm font-bold text-white">Card Transactions &amp; Rewards</h2>
@@ -1944,7 +1944,7 @@ export default function DashboardPage() {
 
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
                   {/* Left: Customer Spending & Reward Maximization Analysis by Category */}
-                  <div className="lg:col-span-7 panel-inset p-5 space-y-4">
+                  <div className="lg:col-span-7 panel-inset p-5 min-h-[540px] space-y-4">
                     <div className="flex items-center justify-between border-b border-[#1A2540] pb-2.5">
                       <div>
                         <span className="text-sm font-bold text-white">
@@ -2028,7 +2028,7 @@ export default function DashboardPage() {
                   </div>
 
                   {/* Right: Credit Card Company Product Portfolio + Create Product Form */}
-                  <div className="lg:col-span-5 panel-inset p-5 flex flex-col justify-between space-y-4">
+                  <div className="lg:col-span-5 panel-inset p-5 min-h-[540px] flex flex-col justify-between space-y-4">
                     <div className="space-y-3">
                       <div className="flex items-center justify-between border-b border-[#1A2540] pb-2.5 gap-2">
                         <div>
