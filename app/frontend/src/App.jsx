@@ -3,8 +3,8 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import { AuthProvider } from './context/AuthContext';
 import Navbar from './components/Navbar';
 import SpendSignalLogo from './components/SpendSignalLogo';
+import LandingPage from './pages/LandingPage';
 
-const LandingPage = lazy(() => import('./pages/LandingPage'));
 const LoginPage = lazy(() => import('./pages/LoginPage'));
 const LoginErrorPage = lazy(() => import('./pages/LoginErrorPage'));
 const DashboardPage = lazy(() => import('./pages/DashboardPage'));
@@ -12,7 +12,7 @@ const DashboardPage = lazy(() => import('./pages/DashboardPage'));
 function PageFallback() {
   return (
     <div
-      className="max-w-[1400px] mx-auto px-4 sm:px-8 py-16 text-center text-sm text-slate-300"
+      className="max-w-[1400px] mx-auto px-4 sm:px-8 py-16 min-h-[80vh] text-center text-sm text-slate-300"
       role="status"
       aria-live="polite"
     >
