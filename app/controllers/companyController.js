@@ -1,5 +1,6 @@
 const Transaction = require('../models/Transaction');
 const Card = require('../models/Card');
+const mongoose = require('mongoose');
 const CardProduct = require('../models/CardProduct');
 
 /*
@@ -24,6 +25,9 @@ const WINDOWS = Object.keys(WINDOW_MS);
 const windowStart = (window, now) => new Date(now.getTime() - WINDOW_MS[window]);
 const round2 = (n) => Math.round((n || 0) * 100) / 100;
 const pct = (part, whole) => (whole ? round2((part / whole) * 100) : 0);
+
+// The logged-in company's id as an ObjectId (aggregate does not cast, unlike find)
+const issuerIdOf = (req) => new mongoose.Types.ObjectId(req.userId);
 
 const baseMatch = (start, now) => ({
   transactionDate: { $gte: start, $lte: now },
@@ -60,11 +64,13 @@ const rateFor = (product, category) => ({
  *  - bestRate:     best product rate the customer holds for this category
  *  - usedBestCard: true if rateUsed >= bestRate
  */
-const enrichStages = () => [
+const enrichStages = (issuerId) => [
   { $lookup: { from: Card.collection.name, localField: 'cardId', foreignField: '_id', as: 'card' } },
   { $unwind: '$card' },
   { $lookup: { from: CardProduct.collection.name, localField: 'card.cardProductId', foreignField: '_id', as: 'product' } },
   { $unwind: '$product' },
+  // A company only sees spending on the card products it issued
+  { $match: { 'product.issuerId': issuerId } },
   { $addFields: { rateUsed: rateFor('$product', '$category') } },
   {
     $lookup: {
@@ -104,7 +110,7 @@ exports.getSummary = async (req, res, next) => {
 
     const [totals = {}] = await Transaction.aggregate([
       { $match: baseMatch(starts.month, now) },
-      ...enrichStages(),
+      ...enrichStages(issuerIdOf(req)),
       { $group: groupStage }
     ]);
 
@@ -141,7 +147,7 @@ exports.getCategoryAnalysis = async (req, res, next) => {
 
     const rows = await Transaction.aggregate([
       { $match: baseMatch(start, now) },
-      ...enrichStages(),
+      ...enrichStages(issuerIdOf(req)),
       // Per customer per category: did they use their best card on every transaction?
       {
         $group: {
