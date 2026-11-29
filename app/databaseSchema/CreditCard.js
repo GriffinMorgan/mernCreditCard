@@ -28,6 +28,7 @@ appDb.createCollection("cardProducts", {
       bsonType: "object",
       required: ["name", "network", "annualFee", "baseRate", "categoryRates"],
       properties: {
+        issuerId: { bsonType: "objectId" },
         annualFee: { bsonType: "number", minimum: 0 },
         baseRate: { bsonType: "number", minimum: 0, maximum: 1 }
       }
@@ -122,18 +123,19 @@ const aliceId  = userResult.insertedIds[0];
 const brianId  = userResult.insertedIds[1];
 const carlaId  = userResult.insertedIds[2];
 const danielId = userResult.insertedIds[3];
+const caseyId  = userResult.insertedIds[4]; // company account: issuer of every product below
 
 //Card Projects (Company)
 //Rates are decimals (0.03 = 3% back). 
 //Any category not listed in categoryRates earns baseRate. 
 //Cards the demo users do NOT own (Dining Plus, Flat 2% Cash) exist so the recommendation feature has something to suggest.
 const productResult = appDb.cardProducts.insertMany([
-  { name: "Everyday Cash",  network: "Visa", annualFee: 0, baseRate: 0.01, categoryRates: { Groceries: 0.03, Gas: 0.03 } },
-  { name: "Travel Rewards", network: "Mastercard", annualFee: 95, baseRate: 0.015, categoryRates: { Travel: 0.04, Dining: 0.03 } },
-  { name: "Student Starter", network: "Visa", annualFee: 0, baseRate: 0.01, categoryRates: { Dining: 0.02, Shopping: 0.02 } },
-  { name: "Platinum", network: "Amex", annualFee: 695, baseRate: 0.01, categoryRates: { Travel: 0.05, Dining: 0.02 } },
-  { name: "Dining Plus", network: "Visa", annualFee: 0, baseRate: 0.01, categoryRates: { Dining: 0.05, Entertainment: 0.03 } },
-  { name: "Flat 2% Cash", network: "Mastercard", annualFee: 0, baseRate: 0.02, categoryRates: {} }
+  { name: "Everyday Cash",  network: "Visa", annualFee: 0, baseRate: 0.01, categoryRates: { Groceries: 0.03, Gas: 0.03 }, issuerId: caseyId },
+  { name: "Travel Rewards", network: "Mastercard", annualFee: 95, baseRate: 0.015, categoryRates: { Travel: 0.04, Dining: 0.03 }, issuerId: caseyId },
+  { name: "Student Starter", network: "Visa", annualFee: 0, baseRate: 0.01, categoryRates: { Dining: 0.02, Shopping: 0.02 }, issuerId: caseyId },
+  { name: "Platinum", network: "Amex", annualFee: 695, baseRate: 0.01, categoryRates: { Travel: 0.05, Dining: 0.02 }, issuerId: caseyId },
+  { name: "Dining Plus", network: "Visa", annualFee: 0, baseRate: 0.01, categoryRates: { Dining: 0.05, Entertainment: 0.03 }, issuerId: caseyId },
+  { name: "Flat 2% Cash", network: "Mastercard", annualFee: 0, baseRate: 0.02, categoryRates: {}, issuerId: caseyId }
 ]);
 
 const products = {
@@ -249,6 +251,7 @@ appDb.users.createIndex({ username: 1 }, { unique: true, collation: { locale: "e
 appDb.users.createIndex({ role: 1 });
 
 appDb.cardProducts.createIndex({ name: 1 }, { unique: true });
+appDb.cardProducts.createIndex({ issuerId: 1 });
 
 appDb.cards.createIndex({ userId: 1 });
 appDb.cards.createIndex({ cardProductId: 1 });

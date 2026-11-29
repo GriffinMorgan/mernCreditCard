@@ -39,6 +39,13 @@ const cardProductSchema = new mongoose.Schema(
       },
       default: {}
     },
+    // The company account that issues this product. Company users only see and
+    // analyse products (and the spending on them) that they issued.
+    issuerId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      index: true
+    },
     createdAt: {
       type: Date,
       default: Date.now

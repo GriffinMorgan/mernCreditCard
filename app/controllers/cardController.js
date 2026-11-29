@@ -140,11 +140,13 @@ exports.deleteCard = async (req, res, next) => {
 };
 
 // GET /api/cards/products
-// Access: any logged-in user
-// Returns every card product (_id, name, network, annualFee, baseRate, categoryRates)
+// Access: any logged-in user. Customers see every product (they pick cards from them);
+// a company account only sees the products it issued.
+// Returns card products (_id, name, network, annualFee, baseRate, categoryRates)
 exports.getCardProducts = async (req, res, next) => {
   try {
-    const products = await CardProduct.find({})
+    const filter = req.userRole === 'company' ? { issuerId: req.userId } : {};
+    const products = await CardProduct.find(filter)
       .select('name network annualFee baseRate categoryRates')
       .sort({ name: 1 });
 
@@ -180,7 +182,8 @@ exports.createCardProduct = async (req, res, next) => {
       network,
       annualFee: Number(annualFee),
       baseRate: Number(baseRate),
-      categoryRates
+      categoryRates,
+      issuerId: req.userId
     });
 
     res.status(201).json(product);
