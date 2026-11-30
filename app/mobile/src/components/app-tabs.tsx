@@ -35,7 +35,7 @@ export default function AppTabs() {
       <NativeTabs.Trigger name="index" hidden={!isAuthenticated}>
         <NativeTabs.Trigger.Label>index</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
-          src={require('@/assets/images/tabIcons/explore.png')}
+          src={require('@/assets/images/tabIcons/circle.png')}
           renderingMode="template"
         />
       </NativeTabs.Trigger>
@@ -43,7 +43,7 @@ export default function AppTabs() {
       <NativeTabs.Trigger name="analysis" hidden={!isAuthenticated}>
         <NativeTabs.Trigger.Label>Analysis</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
-          src={require('@/assets/images/tabIcons/explore.png')}
+          src={require('@/assets/images/tabIcons/circle-dollar-sign.png')}
           renderingMode="template"
         />
       </NativeTabs.Trigger>
@@ -51,7 +51,7 @@ export default function AppTabs() {
       <NativeTabs.Trigger name="cards" hidden={!isAuthenticated}>
         <NativeTabs.Trigger.Label>Cards</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
-          src={require('@/assets/images/tabIcons/explore.png')}
+          src={require('@/assets/images/tabIcons/credit-card.png')}
           renderingMode="template"
         />
       </NativeTabs.Trigger>
@@ -59,7 +59,7 @@ export default function AppTabs() {
       <NativeTabs.Trigger name="transactions" hidden={!isAuthenticated}>
         <NativeTabs.Trigger.Label>Transactions</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
-          src={require('@/assets/images/tabIcons/explore.png')}
+          src={require('@/assets/images/tabIcons/scroll-text.png')}
           renderingMode="template"
         />
       </NativeTabs.Trigger>

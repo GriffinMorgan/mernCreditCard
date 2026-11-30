@@ -37,13 +37,13 @@ export default function CardManagement() {
   const [selectedCardDetail, setSelectedCardDetail] = useState<Card | null>(null);
   const [showAddCard, setShowAddCard] = useState(false);
   const [newCard, setNewCard] = useState({
-    cardName: 'Everyday Cash',
+    cardName: '',
     cardProduct: '',
-    last4: '8842',
-    creditLimit: '5000',
-    currentBalance: '0',
-    apr: '19.99',
-    expirationDate: '08/2029',
+    last4: '',
+    creditLimit: '',
+    currentBalance: '',
+    apr: '',
+    expirationDate: '',
   });
   const [cardError, setCardError] = useState<string | null>(null);
   const [creatingCard, setCreatingCard] = useState(false);
@@ -57,13 +57,7 @@ export default function CardManagement() {
     if (!newCard.cardProduct) {
       const firstWithId = mergedCardProducts.find((p) => p._id);
       if (firstWithId) {
-        setNewCard((prev) => ({
-          ...prev,
-          cardName: firstWithId.name,
-          cardProduct: firstWithId._id,
-          apr: String(firstWithId.defaultApr ?? 19.99),
-          creditLimit: String(firstWithId.defaultLimit ?? 5000),
-        }));
+        setNewCard((prev) => ({ ...prev, cardProduct: firstWithId._id }));
       }
     }
   }, [mergedCardProducts, newCard.cardProduct]);
@@ -115,19 +109,16 @@ export default function CardManagement() {
   };
 
   const handleSelectProductPreset = (prod: any) => {
-    setNewCard((prev) => ({
-      ...prev,
-      cardName: prod.name,
-      cardProduct: prod._id || prev.cardProduct,
-      apr: String(prod.defaultApr ?? prev.apr),
-      creditLimit: String(prod.defaultLimit ?? prev.creditLimit),
-    }));
+    setNewCard((prev) => ({ ...prev, cardProduct: prod._id || prev.cardProduct }));
   };
 
   const handleCreateCard = async () => {
     setCardError(null);
-    const name = newCard.cardName.trim();
     const product = newCard.cardProduct.trim();
+    // If no name is typed, use the selected template's name.
+    const name =
+      newCard.cardName.trim() ||
+      String(mergedCardProducts.find((p) => p._id === product)?.name ?? '');
     const limit = Number(newCard.creditLimit);
     const balance = Number(newCard.currentBalance || 0);
     const apr = Number(newCard.apr);
@@ -155,6 +146,16 @@ export default function CardManagement() {
         apr,
         expirationDate: newCard.expirationDate.trim(),
       });
+      // Clear the fields so the placeholders show again next time.
+      setNewCard((prev) => ({
+        cardName: '',
+        cardProduct: prev.cardProduct,
+        last4: '',
+        creditLimit: '',
+        currentBalance: '',
+        apr: '',
+        expirationDate: '',
+      }));
       setShowAddCard(false);
       await loadUserCards();
     } catch (e) {
@@ -230,7 +231,7 @@ export default function CardManagement() {
               <Chip
                 key={prod.name}
                 label={`${prod.name} · ${prod.network} · ${(prod.baseRate * 100).toFixed(1)}%`}
-                selected={newCard.cardName.toLowerCase() === prod.name.toLowerCase()}
+                selected={!!prod._id && newCard.cardProduct === prod._id}
                 onPress={() => handleSelectProductPreset(prod)}
               />
             ))}
@@ -240,6 +241,7 @@ export default function CardManagement() {
             <Input
               maxLength={50}
               autoCapitalize="words"
+              placeholder="Everyday Cash"
               value={newCard.cardName}
               onChangeText={(v) => setNewCard({ ...newCard, cardName: v })}
             />
@@ -251,6 +253,7 @@ export default function CardManagement() {
                   mono
                   maxLength={4}
                   keyboardType="number-pad"
+                  placeholder="8842"
                   value={newCard.last4}
                   onChangeText={(v) => setNewCard({ ...newCard, last4: v })}
                 />
@@ -274,6 +277,7 @@ export default function CardManagement() {
                 <Input
                   mono
                   keyboardType="decimal-pad"
+                  placeholder="5000"
                   value={newCard.creditLimit}
                   onChangeText={(v) => setNewCard({ ...newCard, creditLimit: v })}
                 />
@@ -284,6 +288,7 @@ export default function CardManagement() {
                 <Input
                   mono
                   keyboardType="decimal-pad"
+                  placeholder="0"
                   value={newCard.currentBalance}
                   onChangeText={(v) => setNewCard({ ...newCard, currentBalance: v })}
                 />
@@ -294,6 +299,7 @@ export default function CardManagement() {
             <Input
               mono
               keyboardType="decimal-pad"
+              placeholder="19.99"
               value={newCard.apr}
               onChangeText={(v) => setNewCard({ ...newCard, apr: v })}
             />
