@@ -41,8 +41,8 @@ export default function ResetPasswordPage() {
 
   if (!token) {
     return (
-      <div className="max-w-[1400px] mx-auto px-8 py-14 flex justify-center">
-        <div className="w-full max-w-md panel p-8 space-y-4">
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-8 py-12 sm:py-14 flex justify-center">
+        <div className="w-full max-w-md panel p-6 sm:p-8 space-y-4">
           <h1 className="text-2xl font-bold text-white">Reset link missing</h1>
           <p className="text-sm text-slate-300">
             This page needs the link from your reset email.{' '}
@@ -57,8 +57,8 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <div className="max-w-[1400px] mx-auto px-8 py-14 flex justify-center">
-      <div className="w-full max-w-md panel p-8 space-y-6">
+    <div className="max-w-[1400px] mx-auto px-4 sm:px-8 py-12 sm:py-14 flex justify-center">
+      <div className="w-full max-w-md panel p-6 sm:p-8 space-y-6">
         <div className="border-b border-[#1E2B48] pb-5">
           <h1 className="text-2xl font-bold text-white">Choose a new password</h1>
           <p className="text-xs text-slate-400 mt-1">Reset links work once and expire after a short time.</p>
