@@ -19,14 +19,14 @@ async function userWithCard() {
 }
 
 describe('POST /api/transactions', () => {
-  it('creates a pending transaction with the right reward rate (201)', async () => {
+  it('creates a posted transaction with the right reward rate (201)', async () => {
     const { token, card } = await userWithCard();
     const res = await request(app)
       .post('/api/transactions')
       .set('Authorization', bearer(token))
       .send({ cardId: String(card._id), merchant: 'Pizza Place', category: 'Dining', amount: 10 });
     expect(res.status).toBe(201);
-    expect(res.body.status).toBe('pending');
+    expect(res.body.status).toBe('posted');
     expect(res.body.rewardRate).toBe(3);      // Dining rate on the product
     expect(res.body.rewardsEarned).toBe(30);  // 10 * 3
     expect(res.headers.location).toBe(`/api/transactions/${res.body._id}`);

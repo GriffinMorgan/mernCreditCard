@@ -1,5 +1,10 @@
 // Shared test setup: an in-memory MongoDB, the Express app, and data factories.
 // Your real MongoDB Atlas database is never touched.
+// Must be first: config/auth.js throws if JWT_SECRET is missing, and the
+// requires further down (middleware/auth) load it as soon as this file runs.
+process.env.JWT_SECRET = process.env.JWT_SECRET || 'test-secret';
+process.env.NODE_ENV = 'test';
+
 const mongoose = require('mongoose');
 const { MongoMemoryServer } = require('mongodb-memory-server');
 
@@ -9,7 +14,8 @@ let mongod;
 // MONGODB_URI is set BEFORE requiring the app because server.js connects on load
 // (dotenv does not override variables that are already set).
 async function startApp() {
-  mongod = await MongoMemoryServer.create();
+  // Pinned: the newest MongoDB (8.2.x) rejects the handshake from older drivers
+  mongod = await MongoMemoryServer.create({ binary: { version: '7.0.14' } });
   process.env.MONGODB_URI = mongod.getUri();
   process.env.JWT_SECRET = process.env.JWT_SECRET || 'test-secret';
 
@@ -89,6 +95,7 @@ async function makeTransaction(user, card, overrides = {}) {
     category: 'Dining',
     amount: 100,
     rewardRate: 1,
+    status: 'posted', // pending was removed; only posted/declined count toward stats
     ...overrides,
   });
 }

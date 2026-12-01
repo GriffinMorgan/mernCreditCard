@@ -9,18 +9,20 @@ beforeAll(async () => { app = await startApp(); });
 afterAll(stopApp);
 afterEach(clearDb);
 
-// One customer with one 3x-Dining card and a single $100 Dining purchase
-async function seedDiningPurchase() {
+// One customer with one 3x-Dining card and a single $100 Dining purchase.
+// The card product is issued by `issuer` (a company user): companies only see
+// spending on the products they issued.
+async function seedDiningPurchase(issuer) {
   const customer = await makeUser('user');
-  const product = await makeProduct(); // 1x base, 3x Dining
+  const product = await makeProduct({ issuerId: issuer._id }); // 1x base, 3x Dining
   const card = await makeCard(customer.user, product);
   await makeTransaction(customer.user, card, { category: 'Dining', amount: 100, rewardRate: 3 });
 }
 
 describe('GET /api/company/summary', () => {
   it('returns day/week/month totals for a company account', async () => {
-    const { token } = await makeUser('company');
-    await seedDiningPurchase();
+    const { user, token } = await makeUser('company');
+    await seedDiningPurchase(user);
 
     const res = await request(app)
       .get('/api/company/summary')
@@ -34,6 +36,19 @@ describe('GET /api/company/summary', () => {
         bestCardUsagePct: 100,   // the customer's only card is the best card
       });
     }
+  });
+
+  it("does not include spending on another company's card products", async () => {
+    const { user: otherCompany } = await makeUser('company');
+    await seedDiningPurchase(otherCompany);
+    const { token } = await makeUser('company'); // a different company
+
+    const res = await request(app)
+      .get('/api/company/summary')
+      .set('Authorization', bearer(token));
+    expect(res.status).toBe(200);
+    expect(res.body.month.transactions).toBe(0);
+    expect(res.body.month.totalSpend).toBe(0);
   });
 
   it('returns zeros when there are no transactions', async () => {
@@ -62,8 +77,8 @@ describe('GET /api/company/summary', () => {
 
 describe('GET /api/company/category-analysis', () => {
   it('returns per-category figures (defaults to the month window)', async () => {
-    const { token } = await makeUser('company');
-    await seedDiningPurchase();
+    const { user, token } = await makeUser('company');
+    await seedDiningPurchase(user);
 
     const res = await request(app)
       .get('/api/company/category-analysis')
