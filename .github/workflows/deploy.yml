@@ -26,7 +26,8 @@ jobs:
 
             # Get the latest code
             cd /root/mernCreditCard/app
-            git pull
+            git fetch origin
+            git reset --hard origin/main
 
             # Backend dependencies
             npm install --omit=dev
